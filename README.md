@@ -17,9 +17,10 @@ vettoriale e si adatta alla risoluzione dell'orologio.
 | 25° e icona | Temperatura attuale e condizioni (Open-Meteo) | Aggiorna il meteo |
 | LO / HI | Minima e massima del giorno | – |
 | Alba / tramonto | Calcolati dalla posizione, anche offline | – |
-| Batteria e barra centrale | Carica dell'orologio | Impostazioni batteria |
+| Batteria | Carica dell'orologio | Impostazioni batteria |
 | Data, ora, secondi | Formato 12/24 ore del sistema | – |
 | AM PM 24H | Indicatore acceso in base al formato attivo | – |
+| Città, al centro | Città attuale, ricavata dal GPS | Aggiorna città e meteo |
 | Campanella | Prossima sveglia dell'orologio | App sveglie |
 | KCAL, KM, STEPS | Totali del giorno (Health Services) | STEPS: aggiorna i dati |
 | BPM | Ultimo battito dell'ultima ora | Misura subito |
@@ -33,6 +34,11 @@ Ci sono 12 tinte tenui: LCD Verde (predefinita), Oliva, Menta, Grigio, Argento, 
 Sabbia, Rosa e Viola. Anche la modalità always-on usa la tinta scelta.
 
 <img src="docs/colors.png" width="600" alt="Le 12 tinte LCD">
+
+### Città
+
+La posizione si aggiorna ogni 30 minuti e a ogni tocco sul nome. Servono il permesso di posizione **precisa** e,
+per l'aggiornamento automatico, "sempre". I nomi lunghi vanno su due righe, senza accenti.
 
 I trattini (`--`) indicano un dato non ancora disponibile o non autorizzato. Le scale sulla ghiera
 (E‑50‑F, L‑N‑H, S‑50‑F) sono decorative, come nel disegno originale. In modalità always-on i caratteri
@@ -51,7 +57,7 @@ adb connect IP_OROLOGIO:PORTA
 ```
 
 ```bash
-adb install release/AtomWatch-1.1.apk
+adb install release/AtomWatch-1.2.apk
 ```
 
 Sull'orologio apri **Atom Watch** dalla lista app, concedi i permessi, poi scegli il quadrante con una
@@ -85,6 +91,8 @@ I test disegnano il quadrante con il motore grafico di Android e salvano le imma
 - Il quadrante usa la libreria Jetpack Watch Face, perché su Wear OS 4 il Watch Face Format non offre
   meteo, sveglia, calorie e distanza. Google Play accetta però solo quadranti Watch Face Format: questo APK
   va installato con adb.
-- La posizione viene arrotondata a circa 1 km e inviata solo a Open-Meteo per ottenere il meteo.
+- La posizione viene arrotondata a circa 1 km e inviata a Open-Meteo per il meteo. Il nome della città è chiesto
+  al servizio di geocodifica di Android (Google), che riceve la posizione non arrotondata; se non risponde, a
+  BigDataCloud, con la posizione arrotondata.
 
-Dati meteo di [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+Dati meteo di [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Nomi delle città di riserva da [BigDataCloud](https://www.bigdatacloud.com/).

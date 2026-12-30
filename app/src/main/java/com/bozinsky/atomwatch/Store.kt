@@ -2,6 +2,7 @@ package com.bozinsky.atomwatch
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.location.Location
 import java.time.LocalDate
 
 /** Last known values, kept across restarts. Daily totals are only valid on the day they were read. */
@@ -48,6 +49,23 @@ class Store private constructor(context: Context) {
     fun saveWeather(w: Weather, atMillis: Long = System.currentTimeMillis()) = prefs.edit()
         .putInt("temp", w.temperature).putInt("low", w.low).putInt("high", w.high)
         .putString("kind", w.kind.name).putLong("weather_at", atMillis).apply()
+
+    /** Remembers the name together with the place and language it belongs to. */
+    fun saveCity(city: String, lat: Double, lon: Double, language: String) = prefs.edit()
+        .putString("city", city).putFloat("city_lat", lat.toFloat()).putFloat("city_lon", lon.toFloat())
+        .putString("city_language", language).apply()
+
+    fun forgetCity() = prefs.edit().remove("city").apply()
+
+    fun city(): String? = prefs.getString("city", null)
+
+    /** Metres between the given place and the one the stored city was looked up for; null if there is none. */
+    fun cityDistance(lat: Double, lon: Double, language: String): Float? {
+        if (city() == null || prefs.getString("city_language", null) != language) return null
+        val out = FloatArray(1)
+        Location.distanceBetween(prefs.getFloat("city_lat", 0f).toDouble(), prefs.getFloat("city_lon", 0f).toDouble(), lat, lon, out)
+        return out[0]
+    }
 
     fun weatherAt(): Long = prefs.getLong("weather_at", 0)
 

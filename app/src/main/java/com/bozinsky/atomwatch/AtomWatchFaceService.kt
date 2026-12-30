@@ -137,7 +137,7 @@ private class AtomRenderer(
             FacePainter.Zone.SHORTCUT_RIGHT -> Launcher.openButton(context, Store.RIGHT)
             FacePainter.Zone.ALARM -> Launcher.openAlarms(context)
             FacePainter.Zone.BATTERY -> Launcher.openBattery(context)
-            FacePainter.Zone.WEATHER ->
+            FacePainter.Zone.WEATHER, FacePainter.Zone.CITY ->
                 if (Health.granted(context, android.Manifest.permission.ACCESS_COARSE_LOCATION)) {
                     toast(R.string.weather_updating)
                     scope.launch {
@@ -174,6 +174,7 @@ private class AtomRenderer(
             bpm = store.heartRate(millis),
             moonPhase = Astro.moonPhase(now.toInstant()),
             color = store.color(),
+            city = store.city(),
         )
     }
 

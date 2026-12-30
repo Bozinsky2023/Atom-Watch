@@ -77,6 +77,35 @@ class FacePainterTest {
         assertTrue("lit share $share", share < 0.15)
     }
 
+    @Test fun rendersCitiesInsideTheirWindow() {
+        val none = render("city_none", reference.copy(city = null))
+        val names = listOf("Roma", "Forlì", "Milano", "L'Aquila", "Castellammare di Stabia", "Reggio nell'Emilia",
+            "Francavilla", "San Benedetto del Tronto", "Saint-Étienne", "Llanfairpwllgwyngyllgogerychwyrndrobwllll", "東京")
+        names.forEachIndexed { i, name ->
+            val bmp = render("city_$i", reference.copy(city = name))
+            var changed = 0
+            for (y in 0 until 466) for (x in 0 until 466) if (bmp.getPixel(x, y) != none.getPixel(x, y)) {
+                changed++
+                assertTrue("$name touches $x,$y", x in 176..288 && y in 284..310)
+            }
+            assertTrue("$name is not drawn", changed > 20)
+        }
+    }
+
+    @Test fun countersHaveNoLeadingZeros() {
+        // With padding zeros these would light the cells to the left of the number.
+        val s = reference.copy(battery = 5, bpm = 60, steps = 42, km = 0.4, kcal = 7)
+        val small = render("small_numbers", s)
+        val ink = 0xFF020302.toInt()
+        fun inked(x: IntRange, y: IntRange) = y.any { j -> x.any { i -> small.getPixel(i, j) == ink } }
+        assertTrue(!inked(80..122, 164..180))
+        assertTrue(inked(126..146, 164..180))
+        assertTrue(!inked(320..336, 328..341))
+        assertTrue(!inked(140..238, 364..412))
+        assertTrue(!inked(197..212, 342..354))
+        assertTrue(!inked(84..134, 315..328))
+    }
+
     @Test fun touchZones() {
         fun at(x: Int, y: Int) = FacePainter.zoneAt(x, y, 466)
         assertEquals(FacePainter.Zone.PHONE, at(81, 77))
@@ -89,6 +118,7 @@ class FacePainterTest {
         assertEquals(FacePainter.Zone.BATTERY, at(100, 172))
         assertEquals(FacePainter.Zone.HEART, at(345, 335))
         assertEquals(FacePainter.Zone.STEPS, at(220, 390))
+        assertEquals(FacePainter.Zone.CITY, at(232, 297))
         assertNull(at(233, 233))
         assertEquals(FacePainter.Zone.ALARM, FacePainter.zoneAt(340 * 454 / 466, 298 * 454 / 466, 454))
     }

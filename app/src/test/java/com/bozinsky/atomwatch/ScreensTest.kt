@@ -22,7 +22,7 @@ class ScreensTest {
     @Test fun setupListsPermissionsAndButtons() {
         val a = Robolectric.buildActivity(SetupActivity::class.java).setup().get()
         val all = texts(a.window.decorView)
-        listOf("Colore sfondo", "Autorizza sensori e posizione", "Aggiorna meteo ora", "Pulsante PHONE", "Pulsante in basso a destra")
+        listOf("Colore sfondo", "Autorizza sensori e posizione", "Aggiorna città e meteo", "Pulsante PHONE", "Pulsante in basso a destra")
             .forEach { assertTrue("$it missing in $all", it in all) }
     }
 

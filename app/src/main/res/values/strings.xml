@@ -2,15 +2,15 @@
 <resources>
     <string name="app_name" translatable="false">Atom Watch</string>
     <string name="permissions">Allow sensors and location</string>
-    <string name="permissions_sub">Steps, kcal, km, heart rate, weather</string>
+    <string name="permissions_sub">Steps, kcal, km, heart rate, city, weather</string>
     <string name="background_location">Location: allow all the time</string>
-    <string name="background_location_sub">Weather and sun times follow you</string>
+    <string name="background_location_sub">City, weather and sun times follow you</string>
     <string name="background_sensors">Heart rate: allow all the time</string>
     <string name="background_sensors_sub">BPM while the face is showing</string>
     <string name="granted">Allowed</string>
-    <string name="refresh_weather">Update weather now</string>
+    <string name="refresh_weather">Update city and weather</string>
     <string name="weather_updating">Updating…</string>
-    <string name="weather_ok">Weather updated</string>
+    <string name="weather_ok">Updated</string>
     <string name="weather_no_location">Location not available</string>
     <string name="weather_no_network">No connection to the weather service</string>
     <string name="button_phone">PHONE button</string>

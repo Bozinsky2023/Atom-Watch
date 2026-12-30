@@ -123,7 +123,7 @@ class SetupActivity : ListActivityBase() {
     private fun permissionRow(title: Int, subtitle: Int, permissions: Array<String>) {
         val missing = permissions.filter { !Health.granted(this, it) }
         row(getString(title), getString(if (missing.isEmpty()) R.string.granted else subtitle)) {
-            if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 1)
+            if (missing.isNotEmpty()) requestPermissions(permissions, 1) // precise location must be asked with approximate
         }
     }
 
@@ -160,6 +160,7 @@ class SetupActivity : ListActivityBase() {
             Manifest.permission.ACTIVITY_RECOGNITION,
             Manifest.permission.BODY_SENSORS,
             Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
         )
     }
 }

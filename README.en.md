@@ -18,9 +18,10 @@ of the watch.
 | 25° and icon | Current temperature and conditions (Open-Meteo) | Updates the weather |
 | LO / HI | Today's low and high | – |
 | Sunrise / sunset | Computed from your location, also offline | – |
-| Battery and centre bar | Watch battery level | Battery settings |
+| Battery | Watch battery level | Battery settings |
 | Date, time, seconds | The system's 12/24-hour format | – |
 | AM PM 24H | Lit according to the active format | – |
+| City, in the centre | Current city, found with GPS | Updates city and weather |
 | Bell | Next alarm set on the watch | Alarms app |
 | KCAL, KM, STEPS | Today's totals (Health Services) | STEPS: refreshes the data |
 | BPM | Latest heart rate from the last hour | Measures now |
@@ -34,6 +35,11 @@ There are 12 muted tints: LCD Green (default), Olive, Mint, Grey, Silver, Blue, 
 Rose and Violet. Always-on mode uses the chosen tint too.
 
 <img src="docs/colors.png" width="600" alt="The 12 LCD tints">
+
+### City
+
+Your position is updated every 30 minutes and each time you tap the name. It needs the **precise** location
+permission and, to update by itself, "all the time". Long names take two lines, without accents.
 
 Dashes (`--`) mean that a value is not available yet or not permitted. The scales on the bezel (E‑50‑F, L‑N‑H,
 S‑50‑F) are decorative, as in the original design. In always-on mode the characters are coloured on black,
@@ -52,7 +58,7 @@ adb connect WATCH_IP:PORT
 ```
 
 ```bash
-adb install release/AtomWatch-1.1.apk
+adb install release/AtomWatch-1.2.apk
 ```
 
 On the watch, open **Atom Watch** from the app list and grant the permissions, then pick the face by
@@ -86,6 +92,8 @@ The tests draw the face with Android's graphics engine and save the images in `a
 - The face uses the Jetpack Watch Face library because on Wear OS 4 the Watch Face Format offers no weather,
   alarm, calories or distance. Google Play only accepts Watch Face Format faces, so this APK has to be
   installed with adb.
-- Your location is rounded to about 1 km and sent only to Open-Meteo to get the weather.
+- Your location is rounded to about 1 km and sent to Open-Meteo for the weather. The city name comes from Android's
+  geocoding service (Google), which receives the unrounded position; if it does not answer, from BigDataCloud, with
+  the rounded position.
 
-Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Fallback city names by [BigDataCloud](https://www.bigdatacloud.com/).

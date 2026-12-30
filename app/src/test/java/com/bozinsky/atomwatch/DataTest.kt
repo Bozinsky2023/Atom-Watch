@@ -69,6 +69,36 @@ class DataTest {
         assertEquals(LcdColor.GREEN, LcdColor.of("REMOVED"))
     }
 
+    @Test fun cityLabels() {
+        assertEquals(listOf("ROMA"), CityLabel.lines("Roma"))
+        assertEquals(listOf("FORLI"), CityLabel.lines("Forlì"))
+        assertEquals(listOf("REGGIO", "NELL'EMILIA"), CityLabel.lines("Reggio nell’Emilia"))
+        assertEquals(listOf("CASTELLAMMARE", "DI STABIA"), CityLabel.lines("Castellammare di Stabia"))
+        assertEquals(listOf("SAINT-", "ETIENNE"), CityLabel.lines("Saint-Étienne"))
+    }
+
+    @Test fun cityLookup() {
+        fun address(city: String?, area: String?) = android.location.Address(java.util.Locale.ITALY).apply { locality = city; subAdminArea = area }
+        assertEquals("Tivoli", CityFinder.pick(listOf(address(null, "Roma"), address("Tivoli", "Roma"))))
+        assertEquals("Roma", CityFinder.pick(listOf(address(null, "Roma"))))
+        assertNull(CityFinder.pick(emptyList()))
+        assertEquals("Tivoli", CityFinder.parse("""{"city":"Tivoli","locality":"Villa Adriana"}"""))
+        assertEquals("Villa Adriana", CityFinder.parse("""{"city":"","locality":"Villa Adriana"}"""))
+        assertNull(CityFinder.parse("{}"))
+    }
+
+    @Test fun cityIsKeptPerPlaceAndLanguage() {
+        val store = Store.get(ApplicationProvider.getApplicationContext())
+        assertNull(store.cityDistance(41.89, 12.51, "it"))
+        store.saveCity("Roma", 41.89, 12.51, "it")
+        assertEquals("Roma", store.city())
+        assertTrue(store.cityDistance(41.891, 12.51, "it")!! < 500)
+        assertTrue(store.cityDistance(45.46, 9.19, "it")!! > 400_000)
+        assertNull(store.cityDistance(41.89, 12.51, "en"))
+        store.forgetCity()
+        assertNull(store.city())
+    }
+
     @Test fun oldReadingsExpire() {
         val store = Store.get(ApplicationProvider.getApplicationContext())
         val now = System.currentTimeMillis()

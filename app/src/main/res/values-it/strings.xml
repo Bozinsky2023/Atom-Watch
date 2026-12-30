@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="permissions">Autorizza sensori e posizione</string>
-    <string name="permissions_sub">Passi, kcal, km, battito, meteo</string>
+    <string name="permissions_sub">Passi, kcal, km, battito, città, meteo</string>
     <string name="background_location">Posizione: consenti sempre</string>
-    <string name="background_location_sub">Meteo, alba e tramonto ti seguono</string>
+    <string name="background_location_sub">Città, meteo, alba e tramonto ti seguono</string>
     <string name="background_sensors">Battito: consenti sempre</string>
     <string name="background_sensors_sub">BPM mentre il quadrante è attivo</string>
     <string name="granted">Autorizzato</string>
-    <string name="refresh_weather">Aggiorna meteo ora</string>
+    <string name="refresh_weather">Aggiorna città e meteo</string>
     <string name="weather_updating">Aggiornamento…</string>
-    <string name="weather_ok">Meteo aggiornato</string>
+    <string name="weather_ok">Aggiornato</string>
     <string name="weather_no_location">Posizione non disponibile</string>
     <string name="weather_no_network">Servizio meteo non raggiungibile</string>
     <string name="button_phone">Pulsante PHONE</string>
