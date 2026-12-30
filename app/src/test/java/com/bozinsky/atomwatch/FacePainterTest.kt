@@ -119,7 +119,9 @@ class FacePainterTest {
         assertEquals(FacePainter.Zone.HEART, at(345, 335))
         assertEquals(FacePainter.Zone.STEPS, at(220, 390))
         assertEquals(FacePainter.Zone.CITY, at(232, 297))
-        assertNull(at(233, 233))
+        assertEquals(FacePainter.Zone.TIME, at(233, 233))
+        assertEquals(FacePainter.Zone.TIME, at(396, 225)) // seconds
+        assertNull(at(100, 233)) // date
         assertEquals(FacePainter.Zone.ALARM, FacePainter.zoneAt(340 * 454 / 466, 298 * 454 / 466, 454))
     }
 

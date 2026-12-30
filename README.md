@@ -18,7 +18,8 @@ vettoriale e si adatta alla risoluzione dell'orologio.
 | LO / HI | Minima e massima del giorno | – |
 | Alba / tramonto | Calcolati dalla posizione, anche offline | – |
 | Batteria | Carica dell'orologio | Impostazioni batteria |
-| Data, ora, secondi | Formato 12/24 ore del sistema | – |
+| Ora, secondi | Formato di sistema, 24 ore o 12 ore | App orologio (modificabile) |
+| Data | Giorno, giorno della settimana, mese | – |
 | AM PM 24H | Indicatore acceso in base al formato attivo | – |
 | Città, al centro | Città attuale, ricavata dal GPS | Aggiorna città e meteo |
 | Campanella | Prossima sveglia dell'orologio | App sveglie |
@@ -34,6 +35,16 @@ Ci sono 12 tinte tenui: LCD Verde (predefinita), Oliva, Menta, Grigio, Argento, 
 Sabbia, Rosa e Viola. Anche la modalità always-on usa la tinta scelta.
 
 <img src="docs/colors.png" width="600" alt="Le 12 tinte LCD">
+
+### Formato dell'ora
+
+In **Atom Watch → Formato ora** ogni tocco passa da *Di sistema* a *24 ore* a *12 ore (AM/PM)*. Vale per ora, sveglia,
+alba e tramonto.
+
+### Tocco sull'ora
+
+Apre l'app orologio. Su molti Wear OS non è un'app unica ma è divisa in Sveglia, Timer e Cronometro: in automatico
+si apre la prima, e in **Atom Watch → Tocco sull'ora** puoi sceglierne un'altra.
 
 ### Città
 
@@ -57,7 +68,7 @@ adb connect IP_OROLOGIO:PORTA
 ```
 
 ```bash
-adb install release/AtomWatch-1.2.apk
+adb install release/AtomWatch-1.3.apk
 ```
 
 Sull'orologio apri **Atom Watch** dalla lista app, concedi i permessi, poi scegli il quadrante con una

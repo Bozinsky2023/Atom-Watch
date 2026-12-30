@@ -80,6 +80,9 @@ class Store private constructor(context: Context) {
     fun color(): LcdColor = LcdColor.of(prefs.getString("lcd_color", null))
     fun setColor(color: LcdColor) = prefs.edit().putString("lcd_color", color.name).apply()
 
+    fun hourFormat(): HourFormat = HourFormat.of(prefs.getString("hour_format", null))
+    fun setHourFormat(format: HourFormat) = prefs.edit().putString("hour_format", format.name).apply()
+
     // ---- buttons ----
     /** Flattened component of the app chosen for a button, or null for the default behaviour. */
     fun app(button: String): String? = prefs.getString("app_$button", null)
@@ -93,6 +96,7 @@ class Store private constructor(context: Context) {
         const val MUSIC = "music"
         const val LEFT = "left"
         const val RIGHT = "right"
+        const val CLOCK = "clock"
 
         @Volatile private var instance: Store? = null
         fun get(context: Context): Store =

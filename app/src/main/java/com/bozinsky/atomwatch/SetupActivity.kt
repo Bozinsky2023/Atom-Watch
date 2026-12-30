@@ -94,6 +94,11 @@ class SetupActivity : ListActivityBase() {
         row(getString(R.string.background_color), getString(color.label), swatch = color) {
             startActivity(Intent(this, ColorPickerActivity::class.java))
         }
+        lateinit var format: TextView
+        format = row(getString(R.string.hour_format), getString(store.hourFormat().label)) {
+            store.setHourFormat(store.hourFormat().next())
+            format.setText(store.hourFormat().label)
+        }
         permissionRow(R.string.permissions, R.string.permissions_sub, FOREGROUND)
         // Android only grants "all the time" after the basic permission, one request at a time.
         if (Health.granted(this, Manifest.permission.ACCESS_COARSE_LOCATION)) {
@@ -114,6 +119,7 @@ class SetupActivity : ListActivityBase() {
                 })
             }
         }
+        buttonRow(R.string.button_clock, Store.CLOCK, R.string.default_app)
         buttonRow(R.string.button_phone, Store.PHONE, R.string.default_app)
         buttonRow(R.string.button_music, Store.MUSIC, R.string.default_app)
         buttonRow(R.string.button_left, Store.LEFT, R.string.not_set)
@@ -181,18 +187,19 @@ class ColorPickerActivity : ListActivityBase() {
     }
 }
 
-/** Assigns an installed app to one of the four buttons. */
+/** Assigns an installed app to the time or to one of the four buttons. */
 class AppPickerActivity : ListActivityBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val button = intent.getStringExtra(EXTRA_BUTTON) ?: return finish()
         title(getString(when (button) {
+            Store.CLOCK -> R.string.button_clock
             Store.PHONE -> R.string.button_phone
             Store.MUSIC -> R.string.button_music
             Store.LEFT -> R.string.button_left
             else -> R.string.button_right
         }))
-        if (button == Store.PHONE || button == Store.MUSIC) row(getString(R.string.default_app)) { choose(button, null) }
+        if (button in listOf(Store.CLOCK, Store.PHONE, Store.MUSIC)) row(getString(R.string.default_app)) { choose(button, null) }
         val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         packageManager.queryIntentActivities(query, PackageManager.ResolveInfoFlags.of(0))
             .map { it.loadLabel(packageManager).toString() to ComponentName(it.activityInfo.packageName, it.activityInfo.name) }

@@ -19,7 +19,8 @@ of the watch.
 | LO / HI | Today's low and high | – |
 | Sunrise / sunset | Computed from your location, also offline | – |
 | Battery | Watch battery level | Battery settings |
-| Date, time, seconds | The system's 12/24-hour format | – |
+| Time, seconds | System, 24-hour or 12-hour format | Clock app (can be changed) |
+| Date | Day, weekday, month | – |
 | AM PM 24H | Lit according to the active format | – |
 | City, in the centre | Current city, found with GPS | Updates city and weather |
 | Bell | Next alarm set on the watch | Alarms app |
@@ -35,6 +36,16 @@ There are 12 muted tints: LCD Green (default), Olive, Mint, Grey, Silver, Blue, 
 Rose and Violet. Always-on mode uses the chosen tint too.
 
 <img src="docs/colors.png" width="600" alt="The 12 LCD tints">
+
+### Time format
+
+In **Atom Watch → Time format** each tap goes from *System* to *24-hour* to *12-hour (AM/PM)*. It applies to the time,
+alarm, sunrise and sunset.
+
+### Tap on the time
+
+It opens the clock app. On many Wear OS watches this is not one app but separate Alarm, Timer and Stopwatch apps: by
+default the first one opens, and in **Atom Watch → Tap on the time** you can choose another.
 
 ### City
 
@@ -58,7 +69,7 @@ adb connect WATCH_IP:PORT
 ```
 
 ```bash
-adb install release/AtomWatch-1.2.apk
+adb install release/AtomWatch-1.3.apk
 ```
 
 On the watch, open **Atom Watch** from the app list and grant the permissions, then pick the face by

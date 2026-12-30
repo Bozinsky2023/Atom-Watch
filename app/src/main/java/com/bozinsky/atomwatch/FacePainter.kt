@@ -19,7 +19,7 @@ import kotlin.math.cos
  * the canvas is scaled to the real surface, so the result is sharp at any resolution.
  */
 class FacePainter {
-    enum class Zone { PHONE, MUSIC, SHORTCUT_LEFT, SHORTCUT_RIGHT, WEATHER, ALARM, BATTERY, HEART, STEPS, CITY }
+    enum class Zone { PHONE, MUSIC, SHORTCUT_LEFT, SHORTCUT_RIGHT, WEATHER, ALARM, BATTERY, HEART, STEPS, CITY, TIME }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var background: Bitmap? = null
@@ -543,6 +543,7 @@ class FacePainter {
                 (SIZE - x) + (SIZE - y) < 186f -> Zone.SHORTCUT_RIGHT
                 x in 120f..335f && y in 58f..124f -> Zone.WEATHER
                 x in 45f..190f && y in 158f..190f -> Zone.BATTERY
+                x in 162f..428f && y in 196f..274f -> Zone.TIME
                 x in 290f..400f && y in 280f..315f -> Zone.ALARM
                 x in 174f..290f && y in 280f..315f -> Zone.CITY
                 x in 312f..415f && y in 320f..350f -> Zone.HEART
