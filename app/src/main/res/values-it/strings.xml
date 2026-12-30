@@ -33,4 +33,9 @@
     <string name="lcd_sand">LCD Sabbia</string>
     <string name="lcd_rose">LCD Rosa</string>
     <string name="lcd_violet">LCD Viola</string>
+    <string name="hour_format">Formato ora</string>
+    <string name="format_system">Di sistema</string>
+    <string name="format_24">24 ore</string>
+    <string name="format_12">12 ore (AM/PM)</string>
+    <string name="button_clock">Tocco sull\'ora</string>
 </resources>

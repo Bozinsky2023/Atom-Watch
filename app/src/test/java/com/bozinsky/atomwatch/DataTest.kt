@@ -1,6 +1,7 @@
 package com.bozinsky.atomwatch
 
 import androidx.test.core.app.ApplicationProvider
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -18,6 +19,13 @@ import kotlin.math.abs
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class DataTest {
+    /** The store outlives a test, so put its settings back. */
+    @After fun resetSettings() = with(Store.get(ApplicationProvider.getApplicationContext())) {
+        setColor(LcdColor.GREEN)
+        setHourFormat(HourFormat.SYSTEM)
+        setApp(Store.CLOCK, null)
+    }
+
     private fun near(expected: String, actual: LocalTime) = assertTrue(
         "expected $expected, got $actual",
         abs(ChronoUnit.MINUTES.between(LocalTime.parse(expected), actual)) <= 3,
@@ -67,6 +75,16 @@ class DataTest {
         store.setColor(LcdColor.AMBER)
         assertEquals(LcdColor.AMBER, store.color())
         assertEquals(LcdColor.GREEN, LcdColor.of("REMOVED"))
+    }
+
+    @Test fun hourFormatOverridesTheSystem() {
+        val store = Store.get(ApplicationProvider.getApplicationContext())
+        assertEquals(HourFormat.SYSTEM, store.hourFormat())
+        assertTrue(HourFormat.SYSTEM.is24(system = true) && !HourFormat.SYSTEM.is24(system = false))
+        assertTrue(HourFormat.H24.is24(system = false) && !HourFormat.H12.is24(system = true))
+        store.setHourFormat(HourFormat.H12)
+        assertEquals(HourFormat.H12, store.hourFormat())
+        assertEquals(HourFormat.SYSTEM, HourFormat.of("REMOVED"))
     }
 
     @Test fun cityLabels() {

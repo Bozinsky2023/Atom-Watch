@@ -135,6 +135,7 @@ private class AtomRenderer(
             FacePainter.Zone.MUSIC -> Launcher.openButton(context, Store.MUSIC)
             FacePainter.Zone.SHORTCUT_LEFT -> Launcher.openButton(context, Store.LEFT)
             FacePainter.Zone.SHORTCUT_RIGHT -> Launcher.openButton(context, Store.RIGHT)
+            FacePainter.Zone.TIME -> Launcher.openButton(context, Store.CLOCK)
             FacePainter.Zone.ALARM -> Launcher.openAlarms(context)
             FacePainter.Zone.BATTERY -> Launcher.openBattery(context)
             FacePainter.Zone.WEATHER, FacePainter.Zone.CITY ->
@@ -158,14 +159,14 @@ private class AtomRenderer(
     private fun toast(text: Int) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
     private fun state(now: ZonedDateTime): FaceState {
-        if (watchState.isHeadless) return FaceState.sample(now).copy(color = store.color())
+        if (watchState.isHeadless) return FaceState.sample(now).copy(color = store.color(), is24Hour = store.hourFormat().is24(system = true))
         val millis = now.toInstant().toEpochMilli()
         val today: LocalDate = now.toLocalDate()
         val w = store.weather(millis)
         val times = sunTimes(now)
         return FaceState(
             time = now,
-            is24Hour = DateFormat.is24HourFormat(context),
+            is24Hour = store.hourFormat().is24(DateFormat.is24HourFormat(context)),
             battery = battery,
             temperature = w?.temperature, low = w?.low, high = w?.high, weather = w?.kind,
             sunrise = times?.sunrise, sunset = times?.sunset,
