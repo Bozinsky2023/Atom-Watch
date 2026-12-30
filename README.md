@@ -1,2 +1,80 @@
 # Atom-Watch
-Watchface for WearOS 
+
+Watchface for WearOS
+
+<img src="docs/preview.png" width="300" alt="Atom Watch">
+
+Quadrante digitale in stile LCD per **Wear OS 4 (API 33)**, scritto in Kotlin. Tutta la grafica è
+vettoriale e si adatta alla risoluzione dell'orologio.
+
+## Funzioni
+
+| Elemento | Cosa mostra | Tocco |
+|---|---|---|
+| MOON PHASE | Fase lunare calcolata sull'orologio | – |
+| 25° e icona | Temperatura attuale e condizioni (Open-Meteo) | Aggiorna il meteo |
+| LO / HI | Minima e massima del giorno | – |
+| Alba / tramonto | Calcolati dalla posizione, anche offline | – |
+| Batteria e barra centrale | Carica dell'orologio | Impostazioni batteria |
+| Data, ora, secondi | Formato 12/24 ore del sistema | – |
+| AM PM 24H | Indicatore acceso in base al formato attivo | – |
+| Campanella | Prossima sveglia dell'orologio | App sveglie |
+| KCAL, KM, STEPS | Totali del giorno (Health Services) | STEPS: aggiorna i dati |
+| BPM | Ultimo battito dell'ultima ora | Misura subito |
+| PHONE / MUSIC | Telefono e musica | Apre l'app (modificabile) |
+| Pulsanti con i puntini | Due scorciatoie a scelta | Apre l'app; la prima volta la fa scegliere |
+
+I trattini (`--`) indicano un dato non ancora disponibile o non autorizzato. Le scale sulla ghiera
+(E‑50‑F, L‑N‑H, S‑50‑F) sono decorative, come nel disegno originale. In modalità always-on i caratteri
+sono verdi su nero, senza secondi e con un piccolo spostamento periodico contro il burn-in.
+
+## Installazione
+
+Attiva *Opzioni sviluppatore → Debug wireless* sull'orologio, poi dal computer:
+
+```bash
+adb pair IP_OROLOGIO:PORTA_ASSOCIAZIONE
+```
+
+```bash
+adb connect IP_OROLOGIO:PORTA
+```
+
+```bash
+adb install release/AtomWatch-1.0.apk
+```
+
+Sull'orologio apri **Atom Watch** dalla lista app, concedi i permessi, poi scegli il quadrante con una
+pressione prolungata su quello attuale.
+
+## Compilazione
+
+Servono JDK 17+ e Android SDK 34.
+
+```bash
+./gradlew assembleRelease
+```
+
+Per firmare, crea `keystore.properties` nella radice (è escluso da git):
+
+```properties
+storeFile=atom-watch-release.jks
+storePassword=...
+keyAlias=atomwatch
+keyPassword=...
+```
+
+I test disegnano il quadrante con il motore grafico di Android e salvano le immagini in `app/build/renders`:
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+## Note
+
+- Il quadrante usa la libreria Jetpack Watch Face, perché su Wear OS 4 il Watch Face Format non offre
+  meteo, sveglia, calorie e distanza. Google Play accetta però solo quadranti Watch Face Format: questo APK
+  va installato con adb.
+- La posizione viene arrotondata a circa 1 km e inviata solo a Open-Meteo per ottenere il meteo.
+
+Dati meteo di [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#8B9D8B" android:pathData="M40,28h28l12,12v28l-12,12h-28l-12,-12v-28z" />
+    <!-- "8" in LCD segments -->
+    <path android:fillColor="#020302" android:pathData="M45,36h18l-4,5h-10z" />
+    <path android:fillColor="#020302" android:pathData="M64.5,37l2,2v12l-2.5,2l-4,-2.5v-8.5z" />
+    <path android:fillColor="#020302" android:pathData="M64,55l2.5,2v12l-2,2l-4.500,-5v-8.500z" />
+    <path android:fillColor="#020302" android:pathData="M45,72h18l-4,-5h-10z" />
+    <path android:fillColor="#020302" android:pathData="M43.5,71l-2,-2v-12l2.5,-2l4,2.500v8.500z" />
+    <path android:fillColor="#020302" android:pathData="M43.5,37l-2,2v12l2.500,2l4,-2.500v-8.500z" />
+    <path android:fillColor="#020302" android:pathData="M46,54l4,-2.700h8l4,2.700l-4,2.700h-8z" />
+</vector>
