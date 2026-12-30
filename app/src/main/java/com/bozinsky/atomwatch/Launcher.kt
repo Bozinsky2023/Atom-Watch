@@ -1,0 +1,41 @@
+package com.bozinsky.atomwatch
+
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.provider.AlarmClock
+import android.util.Log
+
+/** Opens the app behind each control of the face. */
+object Launcher {
+    fun openButton(context: Context, button: String) {
+        val chosen = Store.get(context).app(button)?.let(ComponentName::unflattenFromString)
+        val candidates = buildList {
+            chosen?.let { add(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(it)) }
+            when (button) {
+                Store.PHONE -> add(Intent(Intent.ACTION_DIAL))
+                Store.MUSIC -> add(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC))
+            }
+        }
+        // Nothing chosen, or the app is gone: let the user pick one.
+        if (candidates.none { start(context, it) }) start(context, AppPickerActivity.intent(context, button))
+    }
+
+    fun openAlarms(context: Context) = start(context, Intent(AlarmClock.ACTION_SHOW_ALARMS))
+
+    fun openBattery(context: Context) = start(context, Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
+
+    fun openSetup(context: Context) = start(context, Intent(context, SetupActivity::class.java))
+
+    private fun start(context: Context, intent: Intent): Boolean = try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: ActivityNotFoundException) {
+        Log.i("AtomLauncher", "No app for $intent")
+        false
+    } catch (e: SecurityException) {
+        Log.w("AtomLauncher", "Not allowed: $intent", e)
+        false
+    }
+}
