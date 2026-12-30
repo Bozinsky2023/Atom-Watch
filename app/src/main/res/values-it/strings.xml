@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="permissions">Autorizza sensori e posizione</string>
-    <string name="permissions_sub">Passi, kcal, km, battito, meteo</string>
+    <string name="permissions_sub">Passi, kcal, km, battito, città, meteo</string>
     <string name="background_location">Posizione: consenti sempre</string>
-    <string name="background_location_sub">Meteo, alba e tramonto ti seguono</string>
+    <string name="background_location_sub">Città, meteo, alba e tramonto ti seguono</string>
     <string name="background_sensors">Battito: consenti sempre</string>
     <string name="background_sensors_sub">BPM mentre il quadrante è attivo</string>
     <string name="granted">Autorizzato</string>
-    <string name="refresh_weather">Aggiorna meteo ora</string>
+    <string name="refresh_weather">Aggiorna città e meteo</string>
     <string name="weather_updating">Aggiornamento…</string>
-    <string name="weather_ok">Meteo aggiornato</string>
+    <string name="weather_ok">Aggiornato</string>
     <string name="weather_no_location">Posizione non disponibile</string>
     <string name="weather_no_network">Servizio meteo non raggiungibile</string>
     <string name="button_phone">Pulsante PHONE</string>
@@ -19,4 +19,18 @@
     <string name="default_app">Automatico</string>
     <string name="not_set">Scegli app</string>
     <string name="measuring">Misurazione battito…</string>
+    <string name="background_color">Colore sfondo</string>
+    <string name="selected">Selezionato</string>
+    <string name="lcd_green">LCD Verde</string>
+    <string name="lcd_olive">LCD Oliva</string>
+    <string name="lcd_mint">LCD Menta</string>
+    <string name="lcd_grey">LCD Grigio</string>
+    <string name="lcd_silver">LCD Argento</string>
+    <string name="lcd_blue">LCD Blu</string>
+    <string name="lcd_ice">LCD Ghiaccio</string>
+    <string name="lcd_yellow">LCD Giallo</string>
+    <string name="lcd_amber">LCD Ambra</string>
+    <string name="lcd_sand">LCD Sabbia</string>
+    <string name="lcd_rose">LCD Rosa</string>
+    <string name="lcd_violet">LCD Viola</string>
 </resources>

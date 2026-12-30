@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -51,10 +52,10 @@ abstract class ListActivityBase : Activity() {
         })
     }
 
-    protected fun row(title: CharSequence, subtitle: CharSequence? = null, onClick: (() -> Unit)? = null): TextView {
-        val label = TextView(this).apply { text = title; textSize = 14f; setTextColor(Color.WHITE) }
+    protected fun row(title: CharSequence, subtitle: CharSequence? = null, swatch: LcdColor? = null, onClick: (() -> Unit)? = null): TextView {
+        val label = TextView(this).apply { text = title; textSize = 14f; setTextColor(if (swatch == null) Color.WHITE else Color.BLACK) }
         val detail = TextView(this).apply {
-            text = subtitle; textSize = 12f; setTextColor(LCD)
+            text = subtitle; textSize = 12f; setTextColor(if (swatch == null) LCD else Color.BLACK)
             visibility = if (subtitle == null) View.GONE else View.VISIBLE
         }
         column.addView(LinearLayout(this).apply {
@@ -63,6 +64,7 @@ abstract class ListActivityBase : Activity() {
             minimumHeight = dp(52)
             setPadding(dp(16), dp(6), dp(16), dp(6))
             setBackgroundResource(R.drawable.row)
+            if (swatch != null) backgroundTintList = ColorStateList.valueOf(swatch.argb)
             addView(label); addView(detail)
             if (onClick != null) setOnClickListener { onClick() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(4) })
@@ -88,6 +90,10 @@ class SetupActivity : ListActivityBase() {
         clear()
         title(getString(R.string.app_name))
 
+        val color = store.color()
+        row(getString(R.string.background_color), getString(color.label), swatch = color) {
+            startActivity(Intent(this, ColorPickerActivity::class.java))
+        }
         permissionRow(R.string.permissions, R.string.permissions_sub, FOREGROUND)
         // Android only grants "all the time" after the basic permission, one request at a time.
         if (Health.granted(this, Manifest.permission.ACCESS_COARSE_LOCATION)) {
@@ -117,7 +123,7 @@ class SetupActivity : ListActivityBase() {
     private fun permissionRow(title: Int, subtitle: Int, permissions: Array<String>) {
         val missing = permissions.filter { !Health.granted(this, it) }
         row(getString(title), getString(if (missing.isEmpty()) R.string.granted else subtitle)) {
-            if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 1)
+            if (missing.isNotEmpty()) requestPermissions(permissions, 1) // precise location must be asked with approximate
         }
     }
 
@@ -154,7 +160,24 @@ class SetupActivity : ListActivityBase() {
             Manifest.permission.ACTIVITY_RECOGNITION,
             Manifest.permission.BODY_SENSORS,
             Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
         )
+    }
+}
+
+/** Chooses the tint of the LCD panel; every row is painted in its own colour. */
+class ColorPickerActivity : ListActivityBase() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val store = Store.get(this)
+        val current = store.color()
+        title(getString(R.string.background_color))
+        for (color in LcdColor.entries) {
+            row(getString(color.label), if (color == current) getString(R.string.selected) else null, swatch = color) {
+                store.setColor(color)
+                finish()
+            }
+        }
     }
 }
 

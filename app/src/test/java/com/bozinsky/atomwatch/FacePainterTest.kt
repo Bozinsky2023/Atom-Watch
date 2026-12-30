@@ -53,6 +53,21 @@ class FacePainterTest {
         render("empty", FaceState(time = t.withMonth(11).withDayOfMonth(4), is24Hour = false, battery = 100))
     }
 
+    @Test fun panelFollowsChosenColor() {
+        // Same painter throughout, so a stale cached background would be caught.
+        for (color in LcdColor.entries) {
+            val bmp = render("color_${color.name.lowercase()}", reference.copy(color = color))
+            val wanted = color.argb
+            val got = bmp.getPixel(240, 150)
+            for (shift in listOf(0, 8, 16)) {
+                assertEquals(color.name, (wanted shr shift and 255).toDouble(), (got shr shift and 255).toDouble(), 3.0)
+            }
+            assertTrue("${color.name} contrast", (Color.luminance(wanted) + .05) / .05 > 6)
+            val ambient = render("ambient_${color.name.lowercase()}", reference.copy(color = color), ambient = true)
+            assertTrue(color.name, (150 until 260).any { y -> (165 until 370).any { x -> ambient.getPixel(x, y) == wanted } })
+        }
+    }
+
     @Test fun ambientKeepsMostPixelsOff() {
         val bmp = render("ambient", reference, ambient = true)
         var lit = 0
@@ -60,6 +75,35 @@ class FacePainterTest {
         val share = lit / (Math.PI * 233 * 233)
         println("ambient lit share: $share")
         assertTrue("lit share $share", share < 0.15)
+    }
+
+    @Test fun rendersCitiesInsideTheirWindow() {
+        val none = render("city_none", reference.copy(city = null))
+        val names = listOf("Roma", "Forlì", "Milano", "L'Aquila", "Castellammare di Stabia", "Reggio nell'Emilia",
+            "Francavilla", "San Benedetto del Tronto", "Saint-Étienne", "Llanfairpwllgwyngyllgogerychwyrndrobwllll", "東京")
+        names.forEachIndexed { i, name ->
+            val bmp = render("city_$i", reference.copy(city = name))
+            var changed = 0
+            for (y in 0 until 466) for (x in 0 until 466) if (bmp.getPixel(x, y) != none.getPixel(x, y)) {
+                changed++
+                assertTrue("$name touches $x,$y", x in 176..288 && y in 284..310)
+            }
+            assertTrue("$name is not drawn", changed > 20)
+        }
+    }
+
+    @Test fun countersHaveNoLeadingZeros() {
+        // With padding zeros these would light the cells to the left of the number.
+        val s = reference.copy(battery = 5, bpm = 60, steps = 42, km = 0.4, kcal = 7)
+        val small = render("small_numbers", s)
+        val ink = 0xFF020302.toInt()
+        fun inked(x: IntRange, y: IntRange) = y.any { j -> x.any { i -> small.getPixel(i, j) == ink } }
+        assertTrue(!inked(80..122, 164..180))
+        assertTrue(inked(126..146, 164..180))
+        assertTrue(!inked(320..336, 328..341))
+        assertTrue(!inked(140..238, 364..412))
+        assertTrue(!inked(197..212, 342..354))
+        assertTrue(!inked(84..134, 315..328))
     }
 
     @Test fun touchZones() {
@@ -74,6 +118,7 @@ class FacePainterTest {
         assertEquals(FacePainter.Zone.BATTERY, at(100, 172))
         assertEquals(FacePainter.Zone.HEART, at(345, 335))
         assertEquals(FacePainter.Zone.STEPS, at(220, 390))
+        assertEquals(FacePainter.Zone.CITY, at(232, 297))
         assertNull(at(233, 233))
         assertEquals(FacePainter.Zone.ALARM, FacePainter.zoneAt(340 * 454 / 466, 298 * 454 / 466, 454))
     }

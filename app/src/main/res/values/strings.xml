@@ -2,15 +2,15 @@
 <resources>
     <string name="app_name" translatable="false">Atom Watch</string>
     <string name="permissions">Allow sensors and location</string>
-    <string name="permissions_sub">Steps, kcal, km, heart rate, weather</string>
+    <string name="permissions_sub">Steps, kcal, km, heart rate, city, weather</string>
     <string name="background_location">Location: allow all the time</string>
-    <string name="background_location_sub">Weather and sun times follow you</string>
+    <string name="background_location_sub">City, weather and sun times follow you</string>
     <string name="background_sensors">Heart rate: allow all the time</string>
     <string name="background_sensors_sub">BPM while the face is showing</string>
     <string name="granted">Allowed</string>
-    <string name="refresh_weather">Update weather now</string>
+    <string name="refresh_weather">Update city and weather</string>
     <string name="weather_updating">Updating…</string>
-    <string name="weather_ok">Weather updated</string>
+    <string name="weather_ok">Updated</string>
     <string name="weather_no_location">Location not available</string>
     <string name="weather_no_network">No connection to the weather service</string>
     <string name="button_phone">PHONE button</string>
@@ -20,4 +20,18 @@
     <string name="default_app">Automatic</string>
     <string name="not_set">Choose app</string>
     <string name="measuring">Measuring heart rate…</string>
+    <string name="background_color">Background colour</string>
+    <string name="selected">Selected</string>
+    <string name="lcd_green">LCD Green</string>
+    <string name="lcd_olive">LCD Olive</string>
+    <string name="lcd_mint">LCD Mint</string>
+    <string name="lcd_grey">LCD Grey</string>
+    <string name="lcd_silver">LCD Silver</string>
+    <string name="lcd_blue">LCD Blue</string>
+    <string name="lcd_ice">LCD Ice</string>
+    <string name="lcd_yellow">LCD Yellow</string>
+    <string name="lcd_amber">LCD Amber</string>
+    <string name="lcd_sand">LCD Sand</string>
+    <string name="lcd_rose">LCD Rose</string>
+    <string name="lcd_violet">LCD Violet</string>
 </resources>

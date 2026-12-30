@@ -19,13 +19,15 @@ import kotlin.math.cos
  * the canvas is scaled to the real surface, so the result is sharp at any resolution.
  */
 class FacePainter {
-    enum class Zone { PHONE, MUSIC, SHORTCUT_LEFT, SHORTCUT_RIGHT, WEATHER, ALARM, BATTERY, HEART, STEPS }
+    enum class Zone { PHONE, MUSIC, SHORTCUT_LEFT, SHORTCUT_RIGHT, WEATHER, ALARM, BATTERY, HEART, STEPS, CITY }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var background: Bitmap? = null
+    private var backgroundColor: LcdColor? = null
 
     fun drawInteractive(canvas: Canvas, size: Int, state: FaceState) {
-        val bg = background?.takeIf { it.width == size } ?: renderBackground(size).also { background = it }
+        val bg = background?.takeIf { it.width == size && backgroundColor == state.color }
+            ?: renderBackground(size, state.color).also { background = it; backgroundColor = state.color }
         canvas.drawBitmap(bg, 0f, 0f, null)
         canvas.save()
         canvas.scale(size / SIZE, size / SIZE)
@@ -35,14 +37,14 @@ class FacePainter {
         canvas.restore()
     }
 
-    /** Always-on display: LCD-green characters on black, no bezel, no seconds, shifted to avoid burn-in. */
+    /** Always-on display: characters in the panel colour on black, no bezel, no seconds, shifted to avoid burn-in. */
     fun drawAmbient(canvas: Canvas, size: Int, state: FaceState) {
         canvas.drawColor(Color.BLACK)
         canvas.save()
         canvas.scale(size / SIZE, size / SIZE)
         val m = state.time.minute
         canvas.translate((m % 5 - 2) * 1.5f, (m / 5 % 5 - 2) * 1.5f)
-        lcd(canvas, state, LCD, LCD, seconds = false)
+        lcd(canvas, state, state.color.argb, state.color.argb, seconds = false)
         canvas.restore()
     }
 
@@ -64,7 +66,7 @@ class FacePainter {
         clock(canvas, s.sunset, s.is24Hour, 164f)
 
         // Battery
-        StrokeFont.digits(canvas, "%03d".format(Locale.ROOT, s.battery.coerceIn(0, 100)), 82.2f, 164f, 19.5f, 17f, 22f, 3.7f, p)
+        StrokeFont.digits(canvas, "${s.battery.coerceIn(0, 100)}".padStart(3), 82.2f, 164f, 19.5f, 17f, 22f, 3.7f, p)
 
         // Date
         SegmentDigits.draw(canvas, "%02d".format(Locale.ROOT, s.time.dayOfMonth), 55.5f, 201f, .603f, .633f, 28f, p)
@@ -88,13 +90,13 @@ class FacePainter {
         p.color = ink
 
         // Activity
-        StrokeFont.digits(canvas, s.kcal?.let { "%04d".format(Locale.ROOT, it.coerceIn(0, 9999)) } ?: "----", 67f, 315f, 14.6f, 14f, 17.1f, 3f, p)
+        StrokeFont.digits(canvas, s.kcal?.let { "${it.coerceIn(0, 9999)}" } ?: "----", 67f, 315f, 14.6f, 14f, 17.1f, 3f, p)
         val km = s.km?.let { (it * 10).toInt().coerceIn(0, 999) }
-        StrokeFont.digits(canvas, km?.let { "%02d".format(Locale.ROOT, it / 10) } ?: "--", 198f, 341f, 15f, 14f, 16.8f, 3f, p)
+        StrokeFont.digits(canvas, km?.let { "${it / 10}".padStart(2) } ?: " -", 198f, 341f, 15f, 14f, 16.8f, 3f, p)
         canvas.drawRect(232.8f, 351.2f, 235.6f, 354.6f, p)
         StrokeFont.digits(canvas, km?.let { "${it % 10}" } ?: "-", 237.2f, 341f, 14.3f, 14f, 17f, 3f, p)
-        StrokeFont.digits(canvas, s.bpm?.let { "%03d".format(Locale.ROOT, it.coerceIn(0, 999)) } ?: "---", 321f, 328f, 14.6f, 14f, 17.1f, 3f, p)
-        SegmentDigits.draw(canvas, s.steps?.let { "%05d".format(Locale.ROOT, it.coerceIn(0, 99999)) } ?: "-----", 145.5f, 363.2f, .73f, .75f, 34f, p)
+        StrokeFont.digits(canvas, s.bpm?.let { "${it.coerceIn(0, 999)}".padStart(3) } ?: "---", 321f, 328f, 14.6f, 14f, 17.1f, 3f, p)
+        SegmentDigits.draw(canvas, s.steps?.let { "${it.coerceIn(0, 99999)}".padStart(5) } ?: "-----", 145.5f, 363.2f, .73f, .75f, 34f, p)
 
         if (!seconds) staticLabels(canvas, ink, soft, withSeconds = false)
     }
@@ -138,13 +140,7 @@ class FacePainter {
         matrixText(canvas, "PM", 104.3f, if (!s.is24Hour && pm) ON else OFF)
         matrixText(canvas, "24H", 134.2f, if (s.is24Hour) ON else OFF)
 
-        // Battery bar
-        p.color = 0xFF525052.toInt()
-        canvas.drawRect(184f, 290f, 284.5f, 302f, p)
-        p.color = 0xFF1F1F1F.toInt()
-        for (i in 0 until 10) canvas.drawRect(185.6f + i * 9.9f, 293.6f, 193.4f + i * 9.9f, 299.2f, p)
-        p.color = 0xFF9C9D9C.toInt()
-        canvas.drawRect(184f, 290f, 184f + 100.5f * s.battery.coerceIn(0, 100) / 100f, 302f, p)
+        city(canvas, s.city)
 
         // Alarm
         p.color = 0xFFE6E6E6.toInt()
@@ -155,6 +151,32 @@ class FacePainter {
         StrokeFont.digits(canvas, mm, 358.8f, 290f, 12.4f, 16.2f, 14f, 2f, p, StrokeFont.Style.ALARM)
         canvas.drawRect(351.8f, 293.9f, 354.1f, 296.2f, p)
         canvas.drawRect(351.8f, 300.9f, 354.1f, 303.2f, p)
+    }
+
+    /** Current city, centred between the two separators. */
+    private fun city(canvas: Canvas, name: String?) {
+        val p = paint
+        p.color = 0xFFE6E6E6.toInt()
+        val lines = CityLabel.lines(name ?: "---")
+        val h = if (lines.size == 1) 11f else 8.6f
+        val step = h + 3.4f
+        var y = 297.2f - (h + step * (lines.size - 1)) / 2
+        for (line in lines) {
+            if (line.all(StrokeFont::supports)) {
+                val stroke = if (lines.size == 1) 1.9f else 1.5f
+                StrokeFont.text(canvas, line, 232.1f, y, h, 9.6f, stroke, 1.7f, p, maxWidth = 106f, center = true)
+            } else {
+                // Scripts the LCD lettering does not cover.
+                p.style = Paint.Style.FILL
+                p.textAlign = Paint.Align.CENTER
+                p.textScaleX = 1f
+                p.textSize = h * 1.35f
+                p.textScaleX = minOf(1f, 106f / p.measureText(line))
+                canvas.drawText(line, 232.1f, y + h, p)
+                p.textScaleX = 1f
+            }
+            y += step
+        }
     }
 
     /** Condensed bitmap lettering of the AM / PM / 24H indicators. */
@@ -210,7 +232,7 @@ class FacePainter {
 
     // ---------------------------------------------------------------- static artwork
 
-    private fun renderBackground(size: Int): Bitmap {
+    private fun renderBackground(size: Int, color: LcdColor): Bitmap {
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawColor(Color.BLACK)
@@ -225,9 +247,9 @@ class FacePainter {
         val panel = path(PANEL)
         c.save()
         c.clipPath(panel)
-        p.color = LCD
+        p.color = color.argb
         c.drawRect(0f, 0f, SIZE, SIZE, p)
-        p.color = 0x24305040
+        p.color = dotColor(color.argb)
         for (iy in 0..46) for (ix in 0..46) c.drawCircle(4.55f + ix * 9.73f, 3.35f + iy * 9.73f, 1.75f, p)
         p.style = Paint.Style.STROKE
         p.color = 0x8C101810.toInt()
@@ -273,6 +295,11 @@ class FacePainter {
         staticLabels(c, INK, INK_SOFT, withSeconds = true)
         return bmp
     }
+
+    /** Faint dots in a darker shade of the panel. */
+    private fun dotColor(panel: Int) = Color.argb(
+        0x24, (Color.red(panel) * .42f).toInt(), (Color.green(panel) * .42f).toInt(), (Color.blue(panel) * .42f).toInt(),
+    )
 
     private fun staticLabels(c: Canvas, ink: Int, soft: Int, withSeconds: Boolean) {
         val p = paint
@@ -460,7 +487,6 @@ class FacePainter {
     companion object {
         const val SIZE = 466f
         private const val BEZEL = 0xFF181C18.toInt()
-        private const val LCD = 0xFF8B9D8B.toInt()
         private const val INK = 0xFF020302.toInt()
         private const val INK_SOFT = 0xFF1C201C.toInt()
         private const val GREY = 0xFF686C68.toInt()
@@ -518,6 +544,7 @@ class FacePainter {
                 x in 120f..335f && y in 58f..124f -> Zone.WEATHER
                 x in 45f..190f && y in 158f..190f -> Zone.BATTERY
                 x in 290f..400f && y in 280f..315f -> Zone.ALARM
+                x in 174f..290f && y in 280f..315f -> Zone.CITY
                 x in 312f..415f && y in 320f..350f -> Zone.HEART
                 x in 130f..330f && y in 358f..418f -> Zone.STEPS
                 else -> null

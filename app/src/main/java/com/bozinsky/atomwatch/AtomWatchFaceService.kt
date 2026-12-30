@@ -137,7 +137,7 @@ private class AtomRenderer(
             FacePainter.Zone.SHORTCUT_RIGHT -> Launcher.openButton(context, Store.RIGHT)
             FacePainter.Zone.ALARM -> Launcher.openAlarms(context)
             FacePainter.Zone.BATTERY -> Launcher.openBattery(context)
-            FacePainter.Zone.WEATHER ->
+            FacePainter.Zone.WEATHER, FacePainter.Zone.CITY ->
                 if (Health.granted(context, android.Manifest.permission.ACCESS_COARSE_LOCATION)) {
                     toast(R.string.weather_updating)
                     scope.launch {
@@ -158,7 +158,7 @@ private class AtomRenderer(
     private fun toast(text: Int) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
     private fun state(now: ZonedDateTime): FaceState {
-        if (watchState.isHeadless) return FaceState.sample(now)
+        if (watchState.isHeadless) return FaceState.sample(now).copy(color = store.color())
         val millis = now.toInstant().toEpochMilli()
         val today: LocalDate = now.toLocalDate()
         val w = store.weather(millis)
@@ -173,6 +173,8 @@ private class AtomRenderer(
             kcal = store.kcal(today), km = store.km(today), steps = store.steps(today),
             bpm = store.heartRate(millis),
             moonPhase = Astro.moonPhase(now.toInstant()),
+            color = store.color(),
+            city = store.city(),
         )
     }
 

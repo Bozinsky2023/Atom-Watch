@@ -54,6 +54,10 @@ object StrokeFont {
         'W' to "0,0 .26,1* .5,.08* .74,1* 1,0",
         'X' to "0,0 1,1 | 1,0 0,1",
         'Y' to "0,0 .5,.5* 1,0 | .5,.5 .5,1",
+        'Q' to "0,0 1,0 1,1 0,1 z | .6,.62 1,1",
+        'Z' to "0,0 1,0* 0,1* 1,1",
+        '\'' to ".5,0 .5,.22",
+        '.' to ".5,1 .5,1.01",
         'e' to "1,1 0,1 0,0 1,0 1,.52 0,.52",
     ).mapValues { parse(it.value) }
 
@@ -68,7 +72,8 @@ object StrokeFont {
         '0' to parse("0,0 1,0 1,1 0,1 z | .06,.2 .94,.8"),
     )
 
-    private val widths = mapOf('W' to 1.6f, 'M' to 1.2f, 'I' to 0.2f, 'N' to 1.06f)
+    private val widths = mapOf('W' to 1.6f, 'M' to 1.2f, 'N' to 1.06f, ' ' to .55f, '-' to .6f)
+    private const val THIN = "I'."
 
     private fun parse(spec: String): List<Line> = spec.split("|").map { part ->
         val tokens = part.trim().split(" ")
@@ -79,7 +84,7 @@ object StrokeFont {
         }, closed)
     }
 
-    fun supports(c: Char) = c in base
+    fun supports(c: Char) = c == ' ' || c in base
 
     /** Draws one glyph so that its ink exactly fills the box x, y, w, h. */
     fun glyph(
@@ -144,7 +149,7 @@ object StrokeFont {
     }
 
     private fun widthOf(c: Char, em: Float, stroke: Float) =
-        if (c == 'I') stroke else (widths[c] ?: 1f) * em
+        if (c in THIN) stroke else (widths[c] ?: 1f) * em
 
     /** Proportional text; [em] is the width of a normal letter. */
     fun text(
