@@ -23,6 +23,7 @@ data class FaceState(
     val steps: Int? = null,
     /** 0 = new moon, 0.5 = full moon, 1 = next new moon. */
     val moonPhase: Double = 0.5,
+    val color: LcdColor = LcdColor.GREEN,
 ) {
     companion object {
         /** The values of the reference design; used for headless previews and tests. */

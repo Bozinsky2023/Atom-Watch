@@ -20,4 +20,18 @@
     <string name="default_app">Automatic</string>
     <string name="not_set">Choose app</string>
     <string name="measuring">Measuring heart rate…</string>
+    <string name="background_color">Background colour</string>
+    <string name="selected">Selected</string>
+    <string name="lcd_green">LCD Green</string>
+    <string name="lcd_olive">LCD Olive</string>
+    <string name="lcd_mint">LCD Mint</string>
+    <string name="lcd_grey">LCD Grey</string>
+    <string name="lcd_silver">LCD Silver</string>
+    <string name="lcd_blue">LCD Blue</string>
+    <string name="lcd_ice">LCD Ice</string>
+    <string name="lcd_yellow">LCD Yellow</string>
+    <string name="lcd_amber">LCD Amber</string>
+    <string name="lcd_sand">LCD Sand</string>
+    <string name="lcd_rose">LCD Rose</string>
+    <string name="lcd_violet">LCD Violet</string>
 </resources>

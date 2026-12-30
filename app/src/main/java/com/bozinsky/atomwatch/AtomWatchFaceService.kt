@@ -158,7 +158,7 @@ private class AtomRenderer(
     private fun toast(text: Int) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
     private fun state(now: ZonedDateTime): FaceState {
-        if (watchState.isHeadless) return FaceState.sample(now)
+        if (watchState.isHeadless) return FaceState.sample(now).copy(color = store.color())
         val millis = now.toInstant().toEpochMilli()
         val today: LocalDate = now.toLocalDate()
         val w = store.weather(millis)
@@ -173,6 +173,7 @@ private class AtomRenderer(
             kcal = store.kcal(today), km = store.km(today), steps = store.steps(today),
             bpm = store.heartRate(millis),
             moonPhase = Astro.moonPhase(now.toInstant()),
+            color = store.color(),
         )
     }
 

@@ -19,4 +19,18 @@
     <string name="default_app">Automatico</string>
     <string name="not_set">Scegli app</string>
     <string name="measuring">Misurazione battito…</string>
+    <string name="background_color">Colore sfondo</string>
+    <string name="selected">Selezionato</string>
+    <string name="lcd_green">LCD Verde</string>
+    <string name="lcd_olive">LCD Oliva</string>
+    <string name="lcd_mint">LCD Menta</string>
+    <string name="lcd_grey">LCD Grigio</string>
+    <string name="lcd_silver">LCD Argento</string>
+    <string name="lcd_blue">LCD Blu</string>
+    <string name="lcd_ice">LCD Ghiaccio</string>
+    <string name="lcd_yellow">LCD Giallo</string>
+    <string name="lcd_amber">LCD Ambra</string>
+    <string name="lcd_sand">LCD Sabbia</string>
+    <string name="lcd_rose">LCD Rosa</string>
+    <string name="lcd_violet">LCD Viola</string>
 </resources>

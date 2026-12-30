@@ -58,6 +58,10 @@ class Store private constructor(context: Context) {
         return Weather(prefs.getInt("temp", 0), prefs.getInt("low", 0), prefs.getInt("high", 0), kind)
     }
 
+    // ---- appearance ----
+    fun color(): LcdColor = LcdColor.of(prefs.getString("lcd_color", null))
+    fun setColor(color: LcdColor) = prefs.edit().putString("lcd_color", color.name).apply()
+
     // ---- buttons ----
     /** Flattened component of the app chosen for a button, or null for the default behaviour. */
     fun app(button: String): String? = prefs.getString("app_$button", null)

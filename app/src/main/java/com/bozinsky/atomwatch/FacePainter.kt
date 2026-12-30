@@ -23,9 +23,11 @@ class FacePainter {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var background: Bitmap? = null
+    private var backgroundColor: LcdColor? = null
 
     fun drawInteractive(canvas: Canvas, size: Int, state: FaceState) {
-        val bg = background?.takeIf { it.width == size } ?: renderBackground(size).also { background = it }
+        val bg = background?.takeIf { it.width == size && backgroundColor == state.color }
+            ?: renderBackground(size, state.color).also { background = it; backgroundColor = state.color }
         canvas.drawBitmap(bg, 0f, 0f, null)
         canvas.save()
         canvas.scale(size / SIZE, size / SIZE)
@@ -35,14 +37,14 @@ class FacePainter {
         canvas.restore()
     }
 
-    /** Always-on display: LCD-green characters on black, no bezel, no seconds, shifted to avoid burn-in. */
+    /** Always-on display: characters in the panel colour on black, no bezel, no seconds, shifted to avoid burn-in. */
     fun drawAmbient(canvas: Canvas, size: Int, state: FaceState) {
         canvas.drawColor(Color.BLACK)
         canvas.save()
         canvas.scale(size / SIZE, size / SIZE)
         val m = state.time.minute
         canvas.translate((m % 5 - 2) * 1.5f, (m / 5 % 5 - 2) * 1.5f)
-        lcd(canvas, state, LCD, LCD, seconds = false)
+        lcd(canvas, state, state.color.argb, state.color.argb, seconds = false)
         canvas.restore()
     }
 
@@ -210,7 +212,7 @@ class FacePainter {
 
     // ---------------------------------------------------------------- static artwork
 
-    private fun renderBackground(size: Int): Bitmap {
+    private fun renderBackground(size: Int, color: LcdColor): Bitmap {
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawColor(Color.BLACK)
@@ -225,9 +227,9 @@ class FacePainter {
         val panel = path(PANEL)
         c.save()
         c.clipPath(panel)
-        p.color = LCD
+        p.color = color.argb
         c.drawRect(0f, 0f, SIZE, SIZE, p)
-        p.color = 0x24305040
+        p.color = dotColor(color.argb)
         for (iy in 0..46) for (ix in 0..46) c.drawCircle(4.55f + ix * 9.73f, 3.35f + iy * 9.73f, 1.75f, p)
         p.style = Paint.Style.STROKE
         p.color = 0x8C101810.toInt()
@@ -273,6 +275,11 @@ class FacePainter {
         staticLabels(c, INK, INK_SOFT, withSeconds = true)
         return bmp
     }
+
+    /** Faint dots in a darker shade of the panel. */
+    private fun dotColor(panel: Int) = Color.argb(
+        0x24, (Color.red(panel) * .42f).toInt(), (Color.green(panel) * .42f).toInt(), (Color.blue(panel) * .42f).toInt(),
+    )
 
     private fun staticLabels(c: Canvas, ink: Int, soft: Int, withSeconds: Boolean) {
         val p = paint
@@ -460,7 +467,6 @@ class FacePainter {
     companion object {
         const val SIZE = 466f
         private const val BEZEL = 0xFF181C18.toInt()
-        private const val LCD = 0xFF8B9D8B.toInt()
         private const val INK = 0xFF020302.toInt()
         private const val INK_SOFT = 0xFF1C201C.toInt()
         private const val GREY = 0xFF686C68.toInt()

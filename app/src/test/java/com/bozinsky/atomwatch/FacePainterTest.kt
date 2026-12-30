@@ -53,6 +53,21 @@ class FacePainterTest {
         render("empty", FaceState(time = t.withMonth(11).withDayOfMonth(4), is24Hour = false, battery = 100))
     }
 
+    @Test fun panelFollowsChosenColor() {
+        // Same painter throughout, so a stale cached background would be caught.
+        for (color in LcdColor.entries) {
+            val bmp = render("color_${color.name.lowercase()}", reference.copy(color = color))
+            val wanted = color.argb
+            val got = bmp.getPixel(240, 150)
+            for (shift in listOf(0, 8, 16)) {
+                assertEquals(color.name, (wanted shr shift and 255).toDouble(), (got shr shift and 255).toDouble(), 3.0)
+            }
+            assertTrue("${color.name} contrast", (Color.luminance(wanted) + .05) / .05 > 6)
+            val ambient = render("ambient_${color.name.lowercase()}", reference.copy(color = color), ambient = true)
+            assertTrue(color.name, (150 until 260).any { y -> (165 until 370).any { x -> ambient.getPixel(x, y) == wanted } })
+        }
+    }
+
     @Test fun ambientKeepsMostPixelsOff() {
         val bmp = render("ambient", reference, ambient = true)
         var lit = 0

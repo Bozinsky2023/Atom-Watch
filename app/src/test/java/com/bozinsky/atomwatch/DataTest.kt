@@ -61,6 +61,14 @@ class DataTest {
         assertEquals(0, store.steps(today.plusDays(1)))
     }
 
+    @Test fun colorIsRememberedAndDefaultsToGreen() {
+        val store = Store.get(ApplicationProvider.getApplicationContext())
+        assertEquals(LcdColor.GREEN, store.color())
+        store.setColor(LcdColor.AMBER)
+        assertEquals(LcdColor.AMBER, store.color())
+        assertEquals(LcdColor.GREEN, LcdColor.of("REMOVED"))
+    }
+
     @Test fun oldReadingsExpire() {
         val store = Store.get(ApplicationProvider.getApplicationContext())
         val now = System.currentTimeMillis()

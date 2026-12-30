@@ -1,5 +1,7 @@
 # Atom-Watch
 
+**Italiano** · [English](README.en.md)
+
 Watchface for WearOS
 
 <img src="docs/preview.png" width="300" alt="Atom Watch">
@@ -24,9 +26,17 @@ vettoriale e si adatta alla risoluzione dell'orologio.
 | PHONE / MUSIC | Telefono e musica | Apre l'app (modificabile) |
 | Pulsanti con i puntini | Due scorciatoie a scelta | Apre l'app; la prima volta la fa scegliere |
 
+### Colore dello sfondo
+
+Apri **Atom Watch** sull'orologio (o tieni premuto il quadrante e tocca la modifica) e scegli **Colore sfondo**.
+Ci sono 12 tinte tenui: LCD Verde (predefinita), Oliva, Menta, Grigio, Argento, Blu, Ghiaccio, Giallo, Ambra,
+Sabbia, Rosa e Viola. Anche la modalità always-on usa la tinta scelta.
+
+<img src="docs/colors.png" width="600" alt="Le 12 tinte LCD">
+
 I trattini (`--`) indicano un dato non ancora disponibile o non autorizzato. Le scale sulla ghiera
 (E‑50‑F, L‑N‑H, S‑50‑F) sono decorative, come nel disegno originale. In modalità always-on i caratteri
-sono verdi su nero, senza secondi e con un piccolo spostamento periodico contro il burn-in.
+sono colorati su nero, senza secondi e con un piccolo spostamento periodico contro il burn-in.
 
 ## Installazione
 
@@ -41,7 +51,7 @@ adb connect IP_OROLOGIO:PORTA
 ```
 
 ```bash
-adb install release/AtomWatch-1.0.apk
+adb install release/AtomWatch-1.1.apk
 ```
 
 Sull'orologio apri **Atom Watch** dalla lista app, concedi i permessi, poi scegli il quadrante con una

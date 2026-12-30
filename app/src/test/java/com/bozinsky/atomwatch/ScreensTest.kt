@@ -22,7 +22,7 @@ class ScreensTest {
     @Test fun setupListsPermissionsAndButtons() {
         val a = Robolectric.buildActivity(SetupActivity::class.java).setup().get()
         val all = texts(a.window.decorView)
-        listOf("Autorizza sensori e posizione", "Aggiorna meteo ora", "Pulsante PHONE", "Pulsante in basso a destra")
+        listOf("Colore sfondo", "Autorizza sensori e posizione", "Aggiorna meteo ora", "Pulsante PHONE", "Pulsante in basso a destra")
             .forEach { assertTrue("$it missing in $all", it in all) }
     }
 
@@ -30,5 +30,19 @@ class ScreensTest {
         val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val a = Robolectric.buildActivity(AppPickerActivity::class.java, AppPickerActivity.intent(context, Store.PHONE)).setup().get()
         assertTrue("Automatico" in texts(a.window.decorView))
+    }
+
+    @Test fun colorPickerListsAndSavesColors() {
+        val a = Robolectric.buildActivity(ColorPickerActivity::class.java).setup().get()
+        val all = texts(a.window.decorView)
+        assertTrue("$all", all.containsAll(listOf("LCD Verde", "LCD Ghiaccio", "LCD Viola", "Selezionato")))
+        fun find(v: View): View? = when {
+            v is TextView && v.text == "LCD Ghiaccio" -> v.parent as View
+            v is ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { find(v.getChildAt(it)) }
+            else -> null
+        }
+        find(a.window.decorView)!!.performClick()
+        assertTrue(a.isFinishing)
+        assertTrue(Store.get(a).color() == LcdColor.ICE)
     }
 }
